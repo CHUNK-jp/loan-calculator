@@ -1,546 +1,389 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ローン計算機</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan Calculator — chunk-jp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #09090B; color: #FAFAFA; font-family: 'Inter', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  ::selection { background: rgba(59,130,246,0.25); color: #FAFAFA; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 3px; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  input:focus { outline: none; border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,0.12) !important; }
+  input::placeholder { color: #3F3F46; }
+  a { color: inherit; text-decoration: none; }
+  @keyframes result-pop { 0%{ transform: scale(0.97); opacity: 0.5; } 100%{ transform: scale(1); opacity: 1; } }
+  .result-animate { animation: result-pop 0.18s ease-out; }
 
-    :root {
-      --primary: #2563eb;
-      --primary-light: #eff6ff;
-      --primary-dark: #1d4ed8;
-      --accent: #10b981;
-      --danger: #ef4444;
-      --gray-50: #f9fafb;
-      --gray-100: #f3f4f6;
-      --gray-200: #e5e7eb;
-      --gray-500: #6b7280;
-      --gray-700: #374151;
-      --gray-900: #111827;
-      --radius: 12px;
-      --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
-      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
-    }
+  /* Nav hover states */
+  .nav-link:hover { color: #FAFAFA !important; background: #111113 !important; }
+  .github-btn:hover { border-color: #3F3F46 !important; color: #FAFAFA !important; }
+  .footer-link:hover { color: #FAFAFA !important; }
+  .footer-github:hover { color: #FAFAFA !important; border-color: #3F3F46 !important; }
+  .calc-btn:hover { background: #2563EB !important; }
+  .unit-btn:hover { color: #FAFAFA !important; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: var(--gray-50);
-      color: var(--gray-900);
-      min-height: 100vh;
-      padding: 16px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-    header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    header p {
-      font-size: .85rem;
-      color: var(--gray-500);
-      margin-top: 4px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-size: .8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--gray-500);
-      margin-bottom: 16px;
-    }
-
-    /* Inputs */
-    .field { margin-bottom: 18px; }
-    .field:last-child { margin-bottom: 0; }
-
-    label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: .9rem;
-      font-weight: 500;
-      color: var(--gray-700);
-      margin-bottom: 8px;
-    }
-    label .value-badge {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    input[type="range"] {
-      -webkit-appearance: none;
-      width: 100%;
-      height: 6px;
-      background: var(--gray-200);
-      border-radius: 3px;
-      outline: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 22px;
-      height: 22px;
-      background: var(--primary);
-      border-radius: 50%;
-      cursor: pointer;
-      box-shadow: var(--shadow-md);
-    }
-    input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      background: var(--primary);
-      border-radius: 50%;
-      cursor: pointer;
-      border: none;
-      box-shadow: var(--shadow-md);
-    }
-
-    .number-input {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .number-input input[type="number"] {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1.5px solid var(--gray-200);
-      border-radius: 8px;
-      font-size: .95rem;
-      color: var(--gray-900);
-      outline: none;
-      transition: border-color .15s;
-    }
-    .number-input input[type="number"]:focus {
-      border-color: var(--primary);
-    }
-    .number-input span {
-      font-size: .85rem;
-      color: var(--gray-500);
-      white-space: nowrap;
-    }
-
-    /* Results */
-    .result-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    .result-item {
-      background: var(--gray-50);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .result-item.highlight {
-      background: var(--primary-light);
-      grid-column: 1 / -1;
-    }
-    .result-item .label {
-      font-size: .75rem;
-      color: var(--gray-500);
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    .result-item .amount {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--gray-900);
-    }
-    .result-item.highlight .amount {
-      font-size: 1.8rem;
-      color: var(--primary);
-    }
-    .result-item .sub {
-      font-size: .75rem;
-      color: var(--gray-500);
-      margin-top: 2px;
-    }
-
-    /* Chart */
-    .chart-wrap {
-      position: relative;
-      width: 100%;
-    }
-    canvas { width: 100% !important; }
-
-    /* Legend */
-    .legend {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: .8rem;
-      color: var(--gray-700);
-    }
-    .legend-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    /* Table */
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 4px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: .82rem;
-    }
-    thead th {
-      text-align: right;
-      padding: 8px 10px;
-      background: var(--gray-50);
-      color: var(--gray-500);
-      font-weight: 600;
-      border-bottom: 1.5px solid var(--gray-200);
-      white-space: nowrap;
-    }
-    thead th:first-child { text-align: left; }
-    tbody tr:nth-child(even) { background: var(--gray-50); }
-    tbody td {
-      text-align: right;
-      padding: 8px 10px;
-      color: var(--gray-700);
-      border-bottom: 1px solid var(--gray-100);
-    }
-    tbody td:first-child { text-align: left; font-weight: 500; }
-    .toggle-btn {
-      display: block;
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      border: 1.5px solid var(--gray-200);
-      border-radius: 8px;
-      background: #fff;
-      font-size: .85rem;
-      color: var(--gray-700);
-      cursor: pointer;
-      transition: background .15s;
-    }
-    .toggle-btn:hover { background: var(--gray-50); }
-
-    @media (min-width: 480px) {
-      body { padding: 24px; max-width: 560px; margin: 0 auto; }
-    }
-  </style>
+  /* Responsive */
+  @media (max-width: 640px) {
+    .calc-grid { grid-template-columns: 1fr !important; }
+    .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 32px !important; }
+    .footer-brand { grid-column: 1 / -1; }
+    .nav-links { display: none !important; }
+    .page-title { font-size: 32px !important; }
+    main { padding: 40px 16px 64px !important; }
+  }
+</style>
 </head>
 <body>
 
-<header>
-  <h1>ローン計算機</h1>
-  <p>借入条件を入力して返済額をシミュレーション</p>
-</header>
+<div style="min-height: 100vh; background: #09090B; color: #FAFAFA; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-direction: column;">
 
-<!-- Input Card -->
-<div class="card">
-  <div class="card-title">借入条件</div>
+  <!-- NAVIGATION -->
+  <nav style="position: sticky; top: 0; z-index: 100;">
+    <div style="background: rgba(9,9,11,0.88); border-bottom: 1px solid #18181B; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);">
+      <div style="max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; height: 64px; gap: 40px;">
+        <a href="https://chunk-jp.github.io/" style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+          <div style="width: 32px; height: 32px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="#3B82F6">
+              <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+              <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+              <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+            </svg>
+          </div>
+          <span style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em; font-family: 'JetBrains Mono', monospace;">chunk-jp</span>
+        </a>
+        <div class="nav-links" style="display: flex; align-items: center; gap: 4px; flex: 1;">
+          <a href="https://chunk-jp.github.io/#mac-tools" class="nav-link" style="font-size: 14px; color: #71717A; padding: 6px 12px; border-radius: 6px; transition: color 0.15s, background 0.15s;">Mac Tools</a>
+          <a href="https://chunk-jp.github.io/#browser-tools" class="nav-link" style="font-size: 14px; color: #71717A; padding: 6px 12px; border-radius: 6px; transition: color 0.15s, background 0.15s;">Browser Utilities</a>
+        </div>
+        <a href="https://github.com/chunk-jp" target="_blank" class="github-btn" style="display: inline-flex; align-items: center; gap: 8px; background: #111113; border: 1px solid #27272A; color: #A1A1AA; font-size: 13px; font-weight: 500; padding: 8px 18px; border-radius: 8px; flex-shrink: 0; transition: border-color 0.15s, color 0.15s;">
+          <svg viewBox="0 0 16 16" fill="currentColor" width="13" height="13"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+  </nav>
 
-  <div class="field">
-    <label>
-      借入金額
-      <span class="value-badge" id="amountBadge">1,000万円</span>
-    </label>
-    <input type="range" id="amountSlider" min="100" max="10000" step="50" value="1000">
-    <div class="number-input">
-      <input type="number" id="amountInput" min="1" max="99999" value="1000">
-      <span>万円</span>
-    </div>
-  </div>
+  <!-- MAIN -->
+  <main style="flex: 1; padding: 64px 24px 100px;">
+    <div style="max-width: 880px; margin: 0 auto;">
 
-  <div class="field">
-    <label>
-      年利
-      <span class="value-badge" id="rateBadge">2.00%</span>
-    </label>
-    <input type="range" id="rateSlider" min="0.1" max="20" step="0.05" value="2.00">
-    <div class="number-input">
-      <input type="number" id="rateInput" min="0.01" max="99.99" step="0.01" value="2.00">
-      <span>%</span>
-    </div>
-  </div>
+      <!-- Page title -->
+      <div style="margin-bottom: 48px;">
+        <div style="display: inline-flex; align-items: center; gap: 8px; background: #111113; border: 1px solid #27272A; border-radius: 6px; padding: 4px 12px; margin-bottom: 22px;">
+          <svg viewBox="0 0 14 14" fill="none" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><rect x="1" y="2" width="12" height="10" rx="1.5"></rect><path d="M4 6h2M8 6h2M4 9h2M8 9h2"></path></svg>
+          <span style="font-size: 11px; color: #52525B; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em;">Browser Utility</span>
+        </div>
+        <h1 class="page-title" style="font-size: 42px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 12px;">Loan Calculator</h1>
+        <p style="font-size: 16px; color: #71717A; line-height: 1.65; max-width: 480px;">Enter your loan details and see your payment breakdown instantly — no sign-up, no server, no data sent anywhere.</p>
+      </div>
 
-  <div class="field">
-    <label>
-      返済期間
-      <span class="value-badge" id="termBadge">35年</span>
-    </label>
-    <input type="range" id="termSlider" min="1" max="50" step="1" value="35">
-    <div class="number-input">
-      <input type="number" id="termInput" min="1" max="50" value="35">
-      <span>年</span>
-    </div>
-  </div>
-</div>
+      <!-- Calculator grid -->
+      <div class="calc-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
 
-<!-- Result Card -->
-<div class="card">
-  <div class="card-title">返済シミュレーション結果</div>
-  <div class="result-grid">
-    <div class="result-item highlight">
-      <div class="label">月々の返済額</div>
-      <div class="amount" id="monthly">―</div>
-    </div>
-    <div class="result-item">
-      <div class="label">総返済額</div>
-      <div class="amount" id="total">―</div>
-    </div>
-    <div class="result-item">
-      <div class="label">総利息</div>
-      <div class="amount" id="interest" style="color:var(--danger)">―</div>
-      <div class="sub" id="interestRatio"></div>
-    </div>
-  </div>
-</div>
+        <!-- LEFT: Inputs -->
+        <div style="background: #0F0F12; border: 1px solid #1E1E23; border-radius: 16px; padding: 36px; position: relative; overflow: hidden;">
+          <div style="position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(59,130,246,0.22), transparent);"></div>
+          <div style="font-size: 12px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 28px;">Loan Details</div>
 
-<!-- Chart Card -->
-<div class="card">
-  <div class="card-title">残高推移グラフ</div>
-  <div class="chart-wrap">
-    <canvas id="chart"></canvas>
-  </div>
-  <div class="legend">
-    <div class="legend-item">
-      <div class="legend-dot" style="background:#2563eb"></div>残高
-    </div>
-    <div class="legend-item">
-      <div class="legend-dot" style="background:#10b981"></div>元金返済累計
-    </div>
-    <div class="legend-item">
-      <div class="legend-dot" style="background:#f59e0b"></div>利息支払累計
-    </div>
-  </div>
-</div>
+          <div style="display: flex; flex-direction: column; gap: 24px;">
 
-<!-- Schedule Card -->
-<div class="card">
-  <div class="card-title">返済スケジュール（年次）</div>
-  <div class="table-wrap">
-    <table id="scheduleTable">
-      <thead>
-        <tr>
-          <th>年</th>
-          <th>月返済額</th>
-          <th>元金計</th>
-          <th>利息計</th>
-          <th>残高</th>
-        </tr>
-      </thead>
-      <tbody id="scheduleBody"></tbody>
-    </table>
-  </div>
-  <button class="toggle-btn" id="toggleBtn" onclick="toggleTable()">全期間を表示</button>
+            <!-- Loan amount -->
+            <div>
+              <label for="loan-amount" style="display: block; font-size: 13px; font-weight: 500; color: #A1A1AA; margin-bottom: 8px;">Loan Amount</label>
+              <div style="position: relative;">
+                <span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #52525B; font-family: 'JetBrains Mono', monospace; pointer-events: none;">$</span>
+                <input
+                  id="loan-amount"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  placeholder="250,000"
+                  style="width: 100%; background: #09090B; border: 1px solid #27272A; border-radius: 8px; padding: 12px 16px 12px 30px; font-size: 15px; font-family: 'JetBrains Mono', monospace; color: #FAFAFA; transition: border-color 0.15s, box-shadow 0.15s;"
+                >
+              </div>
+            </div>
+
+            <!-- Interest rate -->
+            <div>
+              <label for="interest-rate" style="display: block; font-size: 13px; font-weight: 500; color: #A1A1AA; margin-bottom: 8px;">Annual Interest Rate</label>
+              <div style="position: relative;">
+                <input
+                  id="interest-rate"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  placeholder="6.5"
+                  style="width: 100%; background: #09090B; border: 1px solid #27272A; border-radius: 8px; padding: 12px 44px 12px 16px; font-size: 15px; font-family: 'JetBrains Mono', monospace; color: #FAFAFA; transition: border-color 0.15s, box-shadow 0.15s;"
+                >
+                <span style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #52525B; font-family: 'JetBrains Mono', monospace; pointer-events: none;">%</span>
+              </div>
+            </div>
+
+            <!-- Loan term -->
+            <div>
+              <label style="display: block; font-size: 13px; font-weight: 500; color: #A1A1AA; margin-bottom: 8px;">Loan Term</label>
+              <div style="display: flex; gap: 8px;">
+                <div style="position: relative; flex: 1;">
+                  <input
+                    id="loan-term"
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder="30"
+                    style="width: 100%; background: #09090B; border: 1px solid #27272A; border-radius: 8px; padding: 12px 16px; font-size: 15px; font-family: 'JetBrains Mono', monospace; color: #FAFAFA; transition: border-color 0.15s, box-shadow 0.15s;"
+                  >
+                </div>
+                <!-- Unit toggle -->
+                <div style="display: flex; background: #09090B; border: 1px solid #27272A; border-radius: 8px; overflow: hidden; flex-shrink: 0;">
+                  <button id="unit-years" style="padding: 0 16px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; font-family: 'Inter', system-ui, sans-serif; background: #3B82F6; color: #fff; transition: background 0.15s, color 0.15s;">Years</button>
+                  <button id="unit-months" class="unit-btn" style="padding: 0 16px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; font-family: 'Inter', system-ui, sans-serif; background: transparent; color: #71717A; transition: background 0.15s, color 0.15s;">Months</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculate button -->
+            <button id="calc-btn" class="calc-btn" style="width: 100%; background: #3B82F6; color: #fff; font-size: 14px; font-weight: 600; padding: 13px 24px; border-radius: 10px; border: none; cursor: pointer; font-family: 'Inter', system-ui, sans-serif; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s;">
+              Calculate
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><rect x="2" y="2" width="10" height="10" rx="1.5"></rect><path d="M5 7h4M7 5v4"></path></svg>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- RIGHT: Results -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+
+          <!-- Monthly payment — hero -->
+          <div style="background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.18); border-radius: 16px; padding: 32px 32px 28px; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 0; right: 0; width: 180px; height: 180px; background: radial-gradient(ellipse at top right, rgba(59,130,246,0.1), transparent 70%); pointer-events: none;"></div>
+            <div style="font-size: 12px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 10px;">Monthly Payment</div>
+            <div id="val-monthly" style="font-size: 48px; font-weight: 700; letter-spacing: -0.04em; color: #FAFAFA; font-family: 'JetBrains Mono', monospace; line-height: 1;">—</div>
+            <div style="font-size: 13px; color: #52525B; margin-top: 10px;">per month for <span id="val-months">—</span></div>
+          </div>
+
+          <!-- Total interest -->
+          <div style="background: #0F0F12; border: 1px solid #1E1E23; border-radius: 12px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div>
+              <div style="font-size: 12px; color: #52525B; margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;">Total Interest</div>
+              <div id="val-interest" style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em; font-family: 'JetBrains Mono', monospace; color: #F59E0B;">—</div>
+            </div>
+            <div style="width: 36px; height: 36px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg viewBox="0 0 16 16" fill="none" stroke="#F59E0B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M3 12L13 4M5.5 4.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM10.5 8.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"></path></svg>
+            </div>
+          </div>
+
+          <!-- Total cost -->
+          <div style="background: #0F0F12; border: 1px solid #1E1E23; border-radius: 12px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div>
+              <div style="font-size: 12px; color: #52525B; margin-bottom: 6px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em;">Total Cost</div>
+              <div id="val-total" style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em; font-family: 'JetBrains Mono', monospace; color: #FAFAFA;">—</div>
+            </div>
+            <div style="width: 36px; height: 36px; background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.14); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <svg viewBox="0 0 16 16" fill="none" stroke="#3B82F6" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M8 1v14M3 5h7.5a2.5 2.5 0 010 5H5a2.5 2.5 0 010 5H13"></path></svg>
+            </div>
+          </div>
+
+          <!-- Breakdown bar -->
+          <div id="result-bar-wrap" style="background: #0F0F12; border: 1px solid #1E1E23; border-radius: 12px; padding: 20px 24px; display: none;">
+            <div style="font-size: 12px; font-weight: 500; color: #52525B; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px;">Principal vs. Interest</div>
+            <div style="height: 6px; border-radius: 3px; background: #1E1E23; overflow: hidden; margin-bottom: 12px;">
+              <div id="bar-principal" style="height: 100%; background: #3B82F6; width: 0%; transition: width 0.5s ease; border-radius: 3px;"></div>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #71717A;">
+                <span style="display: inline-block; width: 8px; height: 8px; background: #3B82F6; border-radius: 2px; flex-shrink: 0;"></span>
+                Principal <span id="pct-principal" style="color: #A1A1AA; font-family: 'JetBrains Mono', monospace; margin-left: 4px;"></span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #71717A;">
+                <span style="display: inline-block; width: 8px; height: 8px; background: #F59E0B; border-radius: 2px; flex-shrink: 0;"></span>
+                Interest <span id="pct-interest" style="color: #A1A1AA; font-family: 'JetBrains Mono', monospace; margin-left: 4px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local-first note -->
+          <div style="background: rgba(34,197,94,0.04); border: 1px solid rgba(34,197,94,0.12); border-radius: 10px; padding: 14px 18px; display: flex; align-items: flex-start; gap: 10px;">
+            <svg viewBox="0 0 16 16" fill="none" stroke="#22C55E" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="flex-shrink: 0; margin-top: 1px;"><path d="M8 1.5L2 4.5v4c0 3.3 2.7 6.3 6 7 3.3-.7 6-3.7 6-7v-4L8 1.5Z"></path><path d="M5.5 8l2 2L11 6"></path></svg>
+            <p style="font-size: 12px; color: #52525B; line-height: 1.65;">All calculations happen locally in your browser. No numbers are sent to any server.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Formula note -->
+      <div style="margin-top: 32px; background: #0A0A0D; border: 1px solid #18181B; border-radius: 10px; padding: 16px 20px; display: flex; align-items: flex-start; gap: 12px;">
+        <svg viewBox="0 0 16 16" fill="none" stroke="#3F3F46" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="flex-shrink: 0; margin-top: 2px;"><circle cx="8" cy="8" r="6.5"></circle><path d="M8 7.5v3.5M8 5.5v.5"></path></svg>
+        <p style="font-size: 12px; color: #3F3F46; line-height: 1.65; font-family: 'JetBrains Mono', monospace;">Formula: M = P × [r(1+r)ⁿ] / [(1+r)ⁿ−1] &nbsp;·&nbsp; P = principal, r = monthly rate, n = number of payments</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid #18181B; padding: 52px 24px 44px;">
+    <div style="max-width: 1100px; margin: 0 auto;">
+      <div class="footer-grid" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 48px;">
+
+        <div class="footer-brand">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+            <div style="width: 30px; height: 30px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.2); border-radius: 7px; display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="#3B82F6">
+                <rect x="1" y="1" width="6" height="6" rx="1"></rect>
+                <rect x="9" y="1" width="6" height="6" rx="1"></rect>
+                <rect x="1" y="9" width="6" height="6" rx="1"></rect>
+                <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+              </svg>
+            </div>
+            <span style="font-size: 14px; font-weight: 600; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.01em;">chunk-jp</span>
+          </div>
+          <p style="font-size: 13px; color: #52525B; max-width: 280px; line-height: 1.7; margin-bottom: 18px;">Privacy-first Mac tools and browser utilities. All local. All free. All open source.</p>
+          <a href="https://github.com/chunk-jp" target="_blank" class="footer-github" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #71717A; background: #111113; border: 1px solid #27272A; border-radius: 7px; padding: 7px 14px; transition: color 0.15s, border-color 0.15s;">
+            <svg viewBox="0 0 16 16" fill="currentColor" width="12" height="12"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+            github.com/chunk-jp
+          </a>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px;">Mac Tools</div>
+          <div style="display: flex; flex-direction: column; gap: 11px;">
+            <a href="https://chunk-jp.github.io/attic" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">Attic</a>
+            <a href="https://chunk-jp.github.io/mirrorhealth" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">MirrorHealth</a>
+            <a href="https://chunk-jp.github.io/dailypulse" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">Daily Pulse</a>
+            <a href="https://chunk-jp.github.io/agentwatch" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">AgentWatch</a>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; font-weight: 600; color: #52525B; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px;">Browser Utilities</div>
+          <div style="display: flex; flex-direction: column; gap: 11px;">
+            <a href="./index.html" style="font-size: 13px; color: #3B82F6;">Loan Calculator</a>
+            <a href="https://chunk-jp.github.io/bmi" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">BMI Calculator</a>
+            <a href="https://chunk-jp.github.io/encrypt" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">Text Encryption Tool</a>
+            <span style="display: block; height: 4px;"></span>
+            <a href="https://chunk-jp.github.io/privacy" class="footer-link" style="font-size: 13px; color: #71717A; transition: color 0.15s;">Privacy Policy</a>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="border-top: 1px solid #18181B; padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="font-size: 13px; color: #3F3F46;">© 2026 CHUNK-jp · All tools free and open source.</div>
+        <div style="font-size: 12px; color: #27272A; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.02em;">privacy-first · local-first · macOS + web</div>
+      </div>
+    </div>
+  </footer>
+
 </div>
 
 <script>
-  const state = { amount: 1000, rate: 2.00, term: 35 };
-  let allRows = [];
-  let showAll = false;
+  let useYears = true;
 
-  const $ = id => document.getElementById(id);
-
-  function fmt(n) {
-    return n.toLocaleString('ja-JP', { maximumFractionDigits: 0 });
-  }
-  function fmtMan(n) {
-    if (n >= 10000) return (n / 10000).toFixed(2).replace(/\.?0+$/, '') + '億円';
-    if (n >= 1) return n.toFixed(0) + '万円';
-    return Math.round(n * 10000).toLocaleString() + '円';
+  function setUnit(years) {
+    useYears = years;
+    const btnY = document.getElementById('unit-years');
+    const btnM = document.getElementById('unit-months');
+    btnY.style.background = years ? '#3B82F6' : 'transparent';
+    btnY.style.color = years ? '#fff' : '#71717A';
+    btnM.style.background = years ? 'transparent' : '#3B82F6';
+    btnM.style.color = years ? '#71717A' : '#fff';
+    calculate();
   }
 
-  // Sync slider ↔ number input
-  function bindPair(sliderId, inputId, key, badgeFn) {
-    const slider = $(sliderId), input = $(inputId);
-    const update = val => {
-      state[key] = parseFloat(val);
-      slider.value = val;
-      input.value = val;
-      badgeFn(val);
-      calculate();
-    };
-    slider.addEventListener('input', e => update(e.target.value));
-    input.addEventListener('input', e => {
-      const v = parseFloat(e.target.value);
-      if (!isNaN(v)) update(v);
-    });
-  }
-
-  bindPair('amountSlider', 'amountInput', 'amount', v => $('amountBadge').textContent = fmt(v) + '万円');
-  bindPair('rateSlider',  'rateInput',  'rate',   v => $('rateBadge').textContent  = parseFloat(v).toFixed(2) + '%');
-  bindPair('termSlider',  'termInput',  'term',   v => $('termBadge').textContent  = parseInt(v) + '年');
-
-  // ---- Calculation ----
   function calculate() {
-    const P = state.amount * 10000;
-    const r = state.rate / 100 / 12;
-    const n = state.term * 12;
+    const principal = parseFloat(document.getElementById('loan-amount').value) || 0;
+    const annualRate = parseFloat(document.getElementById('interest-rate').value) || 0;
+    const termVal = parseFloat(document.getElementById('loan-term').value) || 0;
 
-    let monthly;
-    if (r === 0) {
-      monthly = P / n;
-    } else {
-      monthly = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    try {
+      localStorage.setItem('chunk_loan_amount', principal);
+      localStorage.setItem('chunk_loan_rate', annualRate);
+      localStorage.setItem('chunk_loan_term', termVal);
+      localStorage.setItem('chunk_loan_unit', useYears ? 'years' : 'months');
+    } catch(_) {}
+
+    if (!principal || !annualRate || !termVal) {
+      setEmpty();
+      return;
     }
 
-    const totalPay = monthly * n;
-    const totalInt = totalPay - P;
+    const n = useYears ? termVal * 12 : termVal;
+    const r = annualRate / 100 / 12;
 
-    $('monthly').textContent  = fmt(Math.round(monthly)) + '円';
-    $('total').textContent    = fmtMan(totalPay / 10000);
-    $('interest').textContent = fmtMan(totalInt / 10000);
-    $('interestRatio').textContent = '借入額の ' + (totalInt / P * 100).toFixed(1) + '% 分';
+    const monthly = r === 0
+      ? principal / n
+      : principal * (r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
 
-    // Build schedule data
-    allRows = [];
-    let balance = P;
-    let cumulPrincipal = 0, cumulInterest = 0;
-    for (let m = 1; m <= n; m++) {
-      const intPart = balance * r;
-      const prinPart = monthly - intPart;
-      balance -= prinPart;
-      cumulPrincipal += prinPart;
-      cumulInterest  += intPart;
-      if (m % 12 === 0 || m === n) {
-        allRows.push({
-          year: Math.ceil(m / 12),
-          monthly: Math.round(monthly),
-          cumulPrincipal: Math.round(cumulPrincipal),
-          cumulInterest: Math.round(cumulInterest),
-          balance: Math.max(0, Math.round(balance))
-        });
-      }
-    }
+    const totalCost = monthly * n;
+    const totalInterest = totalCost - principal;
+    const pctPrincipal = Math.round((principal / totalCost) * 100);
+    const pctInterest = 100 - pctPrincipal;
 
-    renderChart(allRows, P);
-    renderTable();
+    setResult('val-monthly', monthly, true);
+    setResult('val-interest', totalInterest, false);
+    setResult('val-total', totalCost, false);
+
+    document.getElementById('val-months').textContent = n + ' months';
+
+    const barWrap = document.getElementById('result-bar-wrap');
+    barWrap.style.display = 'block';
+    document.getElementById('bar-principal').style.width = pctPrincipal + '%';
+    document.getElementById('pct-principal').textContent = pctPrincipal + '%';
+    document.getElementById('pct-interest').textContent = pctInterest + '%';
   }
 
-  // ---- Chart ----
-  let chartCtx, chartData;
-
-  function renderChart(rows, P) {
-    const canvas = $('chart');
-    const W = canvas.offsetWidth || 340;
-    const H = Math.round(W * 0.5);
-    canvas.width = W * devicePixelRatio;
-    canvas.height = H * devicePixelRatio;
-    canvas.style.height = H + 'px';
-
-    const ctx = canvas.getContext('2d');
-    ctx.scale(devicePixelRatio, devicePixelRatio);
-
-    const pad = { top: 16, right: 12, bottom: 36, left: 56 };
-    const cw = W - pad.left - pad.right;
-    const ch = H - pad.top - pad.bottom;
-
-    ctx.clearRect(0, 0, W, H);
-
-    const maxVal = P;
-    const years = rows.map(r => r.year);
-    const balances = rows.map(r => r.balance);
-    const principals = rows.map(r => r.cumulPrincipal);
-    const interests = rows.map(r => r.cumulInterest);
-
-    const xOf = i => pad.left + (i / (rows.length - 1)) * cw;
-    const yOf = v => pad.top + ch - (v / maxVal) * ch;
-
-    // Grid
-    ctx.strokeStyle = '#e5e7eb';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = pad.top + (ch / 4) * i;
-      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
-      const label = fmtMan((maxVal * (4 - i) / 4) / 10000);
-      ctx.fillStyle = '#9ca3af';
-      ctx.font = `${10 * devicePixelRatio / devicePixelRatio}px sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.fillText(label, pad.left - 6, y + 4);
+  function setResult(id, value, animate) {
+    const el = document.getElementById(id);
+    el.textContent = '$' + Math.round(value).toLocaleString('en-US');
+    if (animate) {
+      el.classList.remove('result-animate');
+      void el.offsetWidth;
+      el.classList.add('result-animate');
     }
+  }
 
-    // X labels (year)
-    const step = Math.ceil(rows.length / 6);
-    ctx.fillStyle = '#9ca3af';
-    ctx.textAlign = 'center';
-    rows.forEach((r, i) => {
-      if (i % step === 0 || i === rows.length - 1) {
-        ctx.fillText(r.year + '年', xOf(i), H - pad.bottom + 14);
-      }
+  function setEmpty() {
+    ['val-monthly', 'val-interest', 'val-total'].forEach(id => {
+      document.getElementById(id).textContent = '—';
     });
+    document.getElementById('val-months').textContent = '—';
+    document.getElementById('result-bar-wrap').style.display = 'none';
+  }
 
-    function polyline(arr, color, fill, fillColor) {
-      ctx.beginPath();
-      arr.forEach((v, i) => {
-        const x = xOf(i), y = yOf(v);
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      if (fill) {
-        ctx.lineTo(xOf(arr.length - 1), yOf(0));
-        ctx.lineTo(xOf(0), yOf(0));
-        ctx.closePath();
-        ctx.fillStyle = fillColor;
-        ctx.fill();
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+  function restoreInputs() {
+    try {
+      const amt  = localStorage.getItem('chunk_loan_amount');
+      const rate = localStorage.getItem('chunk_loan_rate');
+      const term = localStorage.getItem('chunk_loan_term');
+      const unit = localStorage.getItem('chunk_loan_unit');
+      if (amt && amt !== '0')  document.getElementById('loan-amount').value = amt;
+      if (rate && rate !== '0') document.getElementById('interest-rate').value = rate;
+      if (term && term !== '0') document.getElementById('loan-term').value = term;
+      if (unit) setUnit(unit === 'years');
+      else calculate();
+    } catch(_) {
+      calculate();
     }
-
-    polyline(interests,  '#f59e0b', true, 'rgba(245,158,11,.15)');
-    polyline(principals, '#10b981', true, 'rgba(16,185,129,.15)');
-    polyline(balances,   '#2563eb', false);
   }
 
-  // ---- Table ----
-  function renderTable() {
-    const body = $('scheduleBody');
-    const limit = showAll ? allRows.length : Math.min(5, allRows.length);
-    body.innerHTML = allRows.slice(0, limit).map(r => `
-      <tr>
-        <td>${r.year}年目</td>
-        <td>${fmt(r.monthly)}円</td>
-        <td>${fmtMan(r.cumulPrincipal / 10000)}</td>
-        <td>${fmtMan(r.cumulInterest / 10000)}</td>
-        <td>${fmtMan(r.balance / 10000)}</td>
-      </tr>`).join('');
-    $('toggleBtn').style.display = allRows.length <= 5 ? 'none' : '';
-    $('toggleBtn').textContent = showAll ? '折りたたむ' : '全期間を表示';
-  }
-
-  function toggleTable() {
-    showAll = !showAll;
-    renderTable();
-  }
-
-  // Redraw chart on resize
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(calculate, 120);
+  document.getElementById('unit-years').addEventListener('click', () => setUnit(true));
+  document.getElementById('unit-months').addEventListener('click', () => setUnit(false));
+  document.getElementById('calc-btn').addEventListener('click', calculate);
+  ['loan-amount', 'interest-rate', 'loan-term'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
   });
 
-  calculate();
+  restoreInputs();
 </script>
 </body>
 </html>
